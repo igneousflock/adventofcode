@@ -84,9 +84,11 @@ fn main() -> Result<()> {
 
     let args = Args::parse();
 
-    let raw_input = args.load_input()?;
+    if !(1..=12).contains(&args.day) {
+        bail!("invalid day: `{}`", args.day);
+    }
 
-    let mut solutions = Solutions::load(args.solutions_path.clone())?;
+    let raw_input = args.load_input()?;
 
     let (solver, input_build_time) = match args.day {
         1 => solver!(Day01, raw_input),
@@ -107,6 +109,7 @@ fn main() -> Result<()> {
 
     let given_solution = solve(args.day, solver);
 
+    let mut solutions = Solutions::load(args.solutions_path.clone())?;
     if args.accept {
         solutions.overwrite(&args.key(), args.is_example(), given_solution)?;
         println!(

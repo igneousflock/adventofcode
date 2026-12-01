@@ -78,7 +78,7 @@ fn main() -> Result<()> {
         12 => solver!(Day12, raw_input),
         _ => bail!("invalid day: `{}`", args.day),
     };
-    println!("Parsed input int {input_build_time:#?}");
+    println!("Parsed input in {input_build_time:#?}");
 
     let (part1, elapsed) = time(|| solver.part1());
     println!("Day {} Part 1:", args.day);

@@ -57,6 +57,8 @@ fn main() -> Result<()> {
         8 => solver!(Day08, raw_input),
         9 => solver!(Day09, raw_input),
         10 => solver!(Day10, raw_input),
+        11 => solver!(Day11, raw_input),
+        12 => solver!(Day12, raw_input),
         _ => bail!("invalid day: `{}`", args.day),
     };
     println!("Parsed input int {input_build_time:#?}");

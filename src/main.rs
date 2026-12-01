@@ -6,8 +6,12 @@ use std::{
 use clap::Parser;
 use color_eyre::eyre::{Context, Result, bail};
 
-use crate::solvers::Solver;
+use crate::{
+    solutions::{CheckResult, SolutionParts, Solutions},
+    solvers::Solver,
+};
 
+mod solutions;
 mod solvers;
 
 const INPUT_DIR: &str = "inputs";
@@ -30,29 +34,48 @@ pub struct Args {
     example_path: Option<PathBuf>,
     #[clap(long, group = "source")]
     input: Option<String>,
+
+    #[clap(long, default_value_os = "solutions.json")]
+    solutions_path: PathBuf,
+
+    #[clap(long)]
+    accept: bool,
 }
 
 impl Args {
+    fn key(&self) -> String {
+        format!("day_{:02}", self.day)
+    }
+
     fn load_input(&self) -> Result<String> {
+        let key = self.key();
+
         let input = if let Some(example_path) = &self.example_path {
             std::fs::read_to_string(example_path).wrap_err_with(|| {
-                format!("example file does not exist: `{}`", example_path.display())
+                format!(
+                    "could not open example file at `{}`",
+                    example_path.display()
+                )
             })?
         } else if self.example {
-            let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("day_{:02}.txt", self.day));
+            let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("{key}.txt"));
             std::fs::read_to_string(&input_path).wrap_err_with(|| {
-                format!("example file does not exist: `{}`", input_path.display())
+                format!("could not open example file at `{}`", input_path.display())
             })?
         } else if let Some(input) = &self.input {
             input.clone()
         } else {
-            let input_path = PathBuf::from(INPUT_DIR).join(format!("day_{:02}.txt", self.day));
+            let input_path = PathBuf::from(INPUT_DIR).join(format!("{key}.txt"));
             std::fs::read_to_string(&input_path).wrap_err_with(|| {
-                format!("input file does not exist: `{}`", input_path.display())
+                format!("could not open input file at `{}`", input_path.display())
             })?
         };
 
         Ok(input)
+    }
+
+    fn is_example(&self) -> bool {
+        self.example || self.example_path.is_some() || self.input.is_some()
     }
 }
 
@@ -62,6 +85,8 @@ fn main() -> Result<()> {
     let args = Args::parse();
 
     let raw_input = args.load_input()?;
+
+    let mut solutions = Solutions::load(args.solutions_path.clone())?;
 
     let (solver, input_build_time) = match args.day {
         1 => solver!(Day01, raw_input),
@@ -80,19 +105,65 @@ fn main() -> Result<()> {
     };
     println!("Parsed input in {input_build_time:#?}");
 
-    let (part1, elapsed) = time(|| solver.part1());
-    println!("Day {} Part 1:", args.day);
-    println!("{part1}");
-    println!("Took {elapsed:#?}");
+    let given_solution = solve(args.day, solver);
 
-    println!();
-
-    let (part2, elapsed) = time(|| solver.part2());
-    println!("Day {} Part 2:", args.day);
-    println!("{part2}");
-    println!("Took {elapsed:#?}");
+    if args.accept {
+        solutions.overwrite(&args.key(), args.is_example(), given_solution)?;
+        println!(
+            "Saved solutions for Day {}{}",
+            args.day,
+            if args.is_example() { " (example)" } else { "" }
+        );
+    } else {
+        let accepted_solution = solutions
+            .get(&args.key(), args.is_example())
+            .unwrap_or_default();
+        check(args.day, accepted_solution, given_solution);
+    }
 
     Ok(())
+}
+
+fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
+    println!("Day {day} Part 1:");
+    let (part1, elapsed) = time(|| solver.part1());
+    println!("{part1}");
+    println!("Took {elapsed:#?}");
+    println!();
+
+    println!("Day {day} Part 2:");
+    let (part2, elapsed) = time(|| solver.part2());
+    println!("{part2}");
+    println!("Took {elapsed:#?}");
+    println!();
+
+    SolutionParts {
+        part1: Some(part1),
+        part2: Some(part2),
+    }
+}
+
+fn check(day: u32, accepted: SolutionParts, given: SolutionParts) {
+    let (part1_check, part2_check) = accepted.check(given);
+
+    let mut needs_acceptance = false;
+    for (part, check) in [(1, part1_check), (2, part2_check)] {
+        match check {
+            CheckResult::NewSolution => {
+                println!("Day {day} Part {part} does not have an accepted solution");
+                needs_acceptance = true;
+            }
+            CheckResult::Different => {
+                println!("Day {day} Part {part} differs from previously accepted solution");
+                needs_acceptance = true;
+            }
+            _ => (),
+        }
+    }
+
+    if needs_acceptance {
+        println!("Re-run with `--accept` to save the current solutions");
+    }
 }
 
 fn time<T, F: FnOnce() -> T>(f: F) -> (T, Duration) {

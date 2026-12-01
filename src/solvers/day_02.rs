@@ -1,9 +1,9 @@
-use crate::solution::Solution;
+use super::Solver;
 
 #[derive(Debug)]
-pub struct Day08;
+pub struct Day02;
 
-impl Solution for Day08 {
+impl Solver for Day02 {
     fn with_input(_input: String) -> Self {
         Self
     }

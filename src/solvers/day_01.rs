@@ -2,14 +2,14 @@ use std::{num::ParseIntError, str::FromStr};
 
 use itertools::Itertools;
 
-use crate::solution::Solution;
+use super::Solver;
 
 #[derive(Debug)]
 pub struct Day01 {
     counts: Vec<(Id, usize)>,
 }
 
-impl Solution for Day01 {
+impl Solver for Day01 {
     fn with_input(input: String) -> Self {
         let counts = input
             .lines()

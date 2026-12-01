@@ -6,18 +6,17 @@ use std::{
 use clap::Parser;
 use color_eyre::eyre::{Context, Result, bail};
 
-use crate::solution::Solution;
+use crate::solvers::Solver;
 
-mod solution;
-mod solutions;
+mod solvers;
 
 const INPUT_DIR: &str = "inputs";
 const EXAMPLE_DIR: &str = "examples";
 
 macro_rules! solver {
     ($day:ident, $raw_input:ident) => {{
-        let (solver, elapsed) = time(|| solutions::$day::with_input($raw_input));
-        (Box::new(solver) as Box<dyn Solution>, elapsed)
+        let (solver, elapsed) = time(|| solvers::$day::with_input($raw_input));
+        (Box::new(solver) as Box<dyn Solver>, elapsed)
     }};
 }
 

@@ -118,12 +118,13 @@ fn main() -> Result<()> {
         let accepted_solution = solutions
             .get(&args.key(), args.is_example())
             .unwrap_or_default();
-        check(args.day, accepted_solution, given_solution);
+        check(args.day, &accepted_solution, &given_solution);
     }
 
     Ok(())
 }
 
+#[expect(clippy::needless_pass_by_value, reason = "`solver` is a trait object")]
 fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
     println!("Day {day} Part 1:");
     let (part1, elapsed) = time(|| solver.part1());
@@ -143,7 +144,7 @@ fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
     }
 }
 
-fn check(day: u32, accepted: SolutionParts, given: SolutionParts) {
+fn check(day: u32, accepted: &SolutionParts, given: &SolutionParts) {
     let (part1_check, part2_check) = accepted.check(given);
 
     let mut needs_acceptance = false;

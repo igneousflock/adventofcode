@@ -86,8 +86,8 @@ pub struct SolutionParts {
 }
 
 impl SolutionParts {
-    pub fn check(&self, given_solution: SolutionParts) -> (CheckResult, CheckResult) {
-        fn check_part(accepted: &Option<String>, given: &Option<String>) -> CheckResult {
+    pub fn check(&self, given_solution: &SolutionParts) -> (CheckResult, CheckResult) {
+        fn check_part(accepted: Option<&String>, given: Option<&String>) -> CheckResult {
             match (accepted, given) {
                 (Some(a), Some(g)) => {
                     if a == g {
@@ -102,8 +102,8 @@ impl SolutionParts {
             }
         }
 
-        let part1 = check_part(&self.part1, &given_solution.part1);
-        let part2 = check_part(&self.part2, &given_solution.part2);
+        let part1 = check_part(self.part1.as_ref(), given_solution.part1.as_ref());
+        let part2 = check_part(self.part2.as_ref(), given_solution.part2.as_ref());
 
         (part1, part2)
     }

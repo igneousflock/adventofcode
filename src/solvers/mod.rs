@@ -7,12 +7,12 @@ pub trait Solver: Debug {
     where
         Self: Sized;
 
-    fn part1(&self) -> String {
-        "part 1 not solved".to_string()
+    fn part1(&self) -> Option<String> {
+        None
     }
 
-    fn part2(&self) -> String {
-        "part 2 not solved".to_string()
+    fn part2(&self) -> Option<String> {
+        None
     }
 }
 

@@ -126,22 +126,26 @@ fn main() -> Result<()> {
 
 #[expect(clippy::needless_pass_by_value, reason = "`solver` is a trait object")]
 fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
+    fn _solve<F: FnOnce() -> Option<String>>(f: F) -> Option<String> {
+        if let Some((result, elapsed)) = time_solution(f) {
+            println!("{result}");
+            println!("Took {elapsed:#?}");
+            Some(result)
+        } else {
+            println!("Not solved");
+            None
+        }
+    }
+
     println!("Day {day} Part 1:");
-    let (part1, elapsed) = time(|| solver.part1());
-    println!("{part1}");
-    println!("Took {elapsed:#?}");
+    let part1 = _solve(|| solver.part1());
     println!();
 
     println!("Day {day} Part 2:");
-    let (part2, elapsed) = time(|| solver.part2());
-    println!("{part2}");
-    println!("Took {elapsed:#?}");
+    let part2 = _solve(|| solver.part2());
     println!();
 
-    SolutionParts {
-        part1: Some(part1),
-        part2: Some(part2),
-    }
+    SolutionParts { part1, part2 }
 }
 
 fn check(day: u32, accepted: &SolutionParts, given: &SolutionParts) {
@@ -169,6 +173,11 @@ fn check(day: u32, accepted: &SolutionParts, given: &SolutionParts) {
 
 fn time<T, F: FnOnce() -> T>(f: F) -> (T, Duration) {
     let start = Instant::now();
-    let input = f();
-    (input, start.elapsed())
+    let result = f();
+    (result, start.elapsed())
+}
+
+fn time_solution<T, F: FnOnce() -> Option<T>>(f: F) -> Option<(T, Duration)> {
+    let (result, elapsed) = time(f);
+    result.map(|r| (r, elapsed))
 }

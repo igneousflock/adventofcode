@@ -22,23 +22,29 @@ impl Solver for Day01 {
         Self { counts }
     }
 
-    fn part1(&self) -> String {
-        self.counts
+    fn part1(&self) -> Option<String> {
+        let result = self
+            .counts
             .iter()
             .rev()
             .take(3)
             .map(|(id, _)| id.0)
             .product::<u32>()
-            .to_string()
+            .to_string();
+
+        Some(result)
     }
 
-    fn part2(&self) -> String {
-        self.counts
+    fn part2(&self) -> Option<String> {
+        let result = self
+            .counts
             .iter()
             .take(3)
             .map(|(id, _)| id.0)
             .product::<u32>()
-            .to_string()
+            .to_string();
+
+        Some(result)
     }
 }
 

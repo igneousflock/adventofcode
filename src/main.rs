@@ -23,10 +23,37 @@ macro_rules! solver {
 #[derive(Debug, Clone, Parser)]
 pub struct Args {
     day: u32,
-    #[clap(long)]
+
+    #[clap(long, group = "source")]
     example: bool,
-    #[clap(long)]
+    #[clap(long, group = "source")]
     example_path: Option<PathBuf>,
+    #[clap(long, group = "source")]
+    input: Option<String>,
+}
+
+impl Args {
+    fn load_input(&self) -> Result<String> {
+        let input = if let Some(example_path) = &self.example_path {
+            std::fs::read_to_string(example_path).wrap_err_with(|| {
+                format!("example file does not exist: `{}`", example_path.display())
+            })?
+        } else if self.example {
+            let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("day_{:02}.txt", self.day));
+            std::fs::read_to_string(&input_path).wrap_err_with(|| {
+                format!("example file does not exist: `{}`", input_path.display())
+            })?
+        } else if let Some(input) = &self.input {
+            input.clone()
+        } else {
+            let input_path = PathBuf::from(INPUT_DIR).join(format!("day_{:02}.txt", self.day));
+            std::fs::read_to_string(&input_path).wrap_err_with(|| {
+                format!("input file does not exist: `{}`", input_path.display())
+            })?
+        };
+
+        Ok(input)
+    }
 }
 
 fn main() -> Result<()> {
@@ -34,19 +61,7 @@ fn main() -> Result<()> {
 
     let args = Args::parse();
 
-    let raw_input = if let Some(example_path) = args.example_path {
-        std::fs::read_to_string(&example_path).wrap_err_with(|| {
-            format!("example file does not exist: `{}`", example_path.display())
-        })?
-    } else if args.example {
-        let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("day_{:02}.txt", args.day));
-        std::fs::read_to_string(&input_path)
-            .wrap_err_with(|| format!("example file does not exist: `{}`", input_path.display()))?
-    } else {
-        let input_path = PathBuf::from(INPUT_DIR).join(format!("day_{:02}.txt", args.day));
-        std::fs::read_to_string(&input_path)
-            .wrap_err_with(|| format!("input file does not exist: `{}`", input_path.display()))?
-    };
+    let raw_input = args.load_input()?;
 
     let (solver, input_build_time) = match args.day {
         1 => solver!(Day01, raw_input),

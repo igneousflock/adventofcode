@@ -12,6 +12,7 @@ mod solution;
 mod solutions;
 
 const INPUT_DIR: &str = "inputs";
+const EXAMPLE_DIR: &str = "examples";
 
 macro_rules! solver {
     ($day:ident, $raw_input:ident) => {{
@@ -24,7 +25,7 @@ macro_rules! solver {
 pub struct Args {
     day: u32,
     #[clap(long)]
-    example: Option<String>,
+    example: bool,
     #[clap(long)]
     example_path: Option<PathBuf>,
 }
@@ -38,12 +39,14 @@ fn main() -> Result<()> {
         std::fs::read_to_string(&example_path).wrap_err_with(|| {
             format!("example file does not exist: `{}`", example_path.display())
         })?
-    } else if let Some(example) = args.example {
-        example
+    } else if args.example {
+        let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("day_{:02}.txt", args.day));
+        std::fs::read_to_string(&input_path)
+            .wrap_err_with(|| format!("example file does not exist: `{}`", input_path.display()))?
     } else {
         let input_path = PathBuf::from(INPUT_DIR).join(format!("day_{:02}.txt", args.day));
         std::fs::read_to_string(&input_path)
-            .wrap_err_with(|| format!("example file does not exist: `{}`", input_path.display()))?
+            .wrap_err_with(|| format!("input file does not exist: `{}`", input_path.display()))?
     };
 
     let (solver, input_build_time) = match args.day {

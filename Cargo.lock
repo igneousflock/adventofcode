@@ -76,6 +76,7 @@ dependencies = [
  "color-eyre",
  "indexmap",
  "itertools",
+ "owo-colors",
  "petgraph",
  "rangemap",
  "serde",

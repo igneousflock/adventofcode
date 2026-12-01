@@ -5,6 +5,7 @@ use std::{
 
 use clap::Parser;
 use color_eyre::eyre::{Context, Result, bail};
+use owo_colors::OwoColorize;
 
 use crate::{
     solutions::{CheckResult, SolutionParts, Solutions},
@@ -105,7 +106,12 @@ fn main() -> Result<()> {
         12 => solver!(Day12, raw_input),
         _ => bail!("invalid day: `{}`", args.day),
     };
-    println!("Parsed input in {input_build_time:#?}");
+    println!(
+        "{} {:#?}",
+        "Parsed input in".blue(),
+        input_build_time.magenta()
+    );
+    println!();
 
     let given_solution = solve(args.day, solver);
 
@@ -113,9 +119,10 @@ fn main() -> Result<()> {
     if args.accept {
         solutions.overwrite(&args.key(), args.is_example(), given_solution)?;
         println!(
-            "Saved solutions for Day {}{}",
-            args.day,
-            if args.is_example() { " (example)" } else { "" }
+            "{} {}{}",
+            "Saved solutions for Day".green(),
+            args.day.magenta(),
+            if args.is_example() { " (example)" } else { "" }.magenta(),
         );
     } else {
         let accepted_solution = solutions
@@ -130,21 +137,39 @@ fn main() -> Result<()> {
 #[expect(clippy::needless_pass_by_value, reason = "`solver` is a trait object")]
 fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
     fn _solve<F: FnOnce() -> Option<String>>(f: F) -> Option<String> {
-        if let Some((result, elapsed)) = time_solution(f) {
-            println!("{result}");
-            println!("Took {elapsed:#?}");
+        println!("{}", "----- Output -----".cyan());
+        let re = time_solution(f);
+        println!("{}", "------------------".cyan());
+
+        if let Some((result, elapsed)) = re {
+            println!("{} {}", "Solution:".blue(), result.green().bold());
+            println!("{} {:#?}", "Took".blue(), elapsed.magenta());
             Some(result)
         } else {
-            println!("Not solved");
+            println!("{}", "Not solved".red().bold());
             None
         }
     }
 
-    println!("Day {day} Part 1:");
+    println!(
+        "{} {} {} {}{}",
+        "Day".blue(),
+        day.magenta(),
+        "Part".blue(),
+        1.magenta(),
+        ":".blue(),
+    );
     let part1 = _solve(|| solver.part1());
     println!();
 
-    println!("Day {day} Part 2:");
+    println!(
+        "{} {} {} {}{}",
+        "Day".blue(),
+        day.magenta(),
+        "Part".blue(),
+        2.magenta(),
+        ":".blue(),
+    );
     let part2 = _solve(|| solver.part2());
     println!();
 
@@ -158,11 +183,26 @@ fn check(day: u32, accepted: &SolutionParts, given: &SolutionParts) {
     for (part, check) in [(1, part1_check), (2, part2_check)] {
         match check {
             CheckResult::NewSolution => {
-                println!("Day {day} Part {part} does not have an accepted solution");
+                println!(
+                    "{} {} {} {} {}",
+                    "Day".yellow(),
+                    day.magenta(),
+                    "Part".yellow(),
+                    part.magenta(),
+                    "does not have an accepted solution".yellow(),
+                );
                 needs_acceptance = true;
             }
             CheckResult::Different => {
-                println!("Day {day} Part {part} differs from previously accepted solution");
+                println!(
+                    "{} {} {} {} {}",
+                    "Day".red(),
+                    day.magenta(),
+                    "Part".red(),
+                    part.magenta(),
+                    "differs from previously accepted solution".red(),
+                );
+
                 needs_acceptance = true;
             }
             _ => (),
@@ -170,7 +210,10 @@ fn check(day: u32, accepted: &SolutionParts, given: &SolutionParts) {
     }
 
     if needs_acceptance {
-        println!("Re-run with `--accept` to save the current solutions");
+        println!(
+            "{}",
+            "Re-run with `--accept` to save the current solutions".yellow()
+        );
     }
 }
 

@@ -3,8 +3,11 @@
 #
 # Usage: ./download-input.sh <day>
 #
-# Requires AOC_SESSION (the value of the adventofcode.com `session` cookie),
-# either in the environment or in a `.env` file next to this script.
+# Requires these variables, either in the environment or in a `.env` file
+# next to this script:
+#   AOC_SESSION  the value of the adventofcode.com `session` cookie
+#   AOC_REPO     URL of this repo, sent in the User-Agent
+#   AOC_EMAIL    contact email, sent in the User-Agent
 set -euo pipefail
 
 YEAR=2026
@@ -23,10 +26,12 @@ if [[ -f "$ROOT/.env" ]]; then
     set +a
 fi
 
-if [[ -z "${AOC_SESSION:-}" ]]; then
-    echo "error: AOC_SESSION is not set (add it to $ROOT/.env)" >&2
-    exit 1
-fi
+for var in AOC_SESSION AOC_REPO AOC_EMAIL; do
+    if [[ -z "${!var:-}" ]]; then
+        echo "error: $var is not set (add it to $ROOT/.env)" >&2
+        exit 1
+    fi
+done
 
 out="$ROOT/inputs/$(printf 'day_%02d.txt' "$day")"
 tmp="$(mktemp)"
@@ -34,7 +39,7 @@ trap 'rm -f "$tmp"' EXIT
 
 # The cookie header is passed on stdin so the token doesn't show up in `ps`.
 curl --fail --silent --show-error \
-    --user-agent "aoc-2025 input downloader (curl)" \
+    --user-agent "$AOC_REPO by $AOC_EMAIL" \
     --header @- \
     --output "$tmp" \
     "https://adventofcode.com/$YEAR/day/$day/input" \

@@ -7,7 +7,8 @@ Solutions to the 2025 puzzles are on the `2025` branch. This year's are on the `
 ## Usage
 
 - Place examles in the `examples/` directory.
-- Place your personal puzzle inputs in the appropriate file in the `inputs/` directory.
+- Set `AOC_SESSION` (from your browser), `AOC_REPO` and `AOC_EMAIL` in `.env`
+- Run `just download-input <DAY>` to get your puzzle input automatically
 - Implement the `part1` and `part2` `Solver` trait methods for the current day.
 - Run `just example <DAY>` (or `cargo run --release -- <DAY> --example`) to test your solution against the examples.
 - Similarly, use `just run <DAY>` to test against your personal input.

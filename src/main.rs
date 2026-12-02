@@ -1,10 +1,14 @@
 use std::{
-    path::PathBuf,
+    path::{Path, PathBuf},
     time::{Duration, Instant},
 };
 
 use clap::Parser;
-use color_eyre::eyre::{Context, Result, bail};
+use color_eyre::{
+    Section,
+    eyre::{Context, Result, bail},
+};
+use either::Either;
 use owo_colors::OwoColorize;
 
 use crate::{
@@ -48,31 +52,20 @@ impl Args {
         format!("day_{:02}", self.day)
     }
 
-    fn load_input(&self) -> Result<String> {
-        let key = self.key();
+    fn input(&self) -> Either<String, PathBuf> {
+        if let Some(input) = &self.input {
+            return Either::Left(input.clone());
+        }
 
-        let input = if let Some(example_path) = &self.example_path {
-            std::fs::read_to_string(example_path).wrap_err_with(|| {
-                format!(
-                    "could not open example file at `{}`",
-                    example_path.display()
-                )
-            })?
+        let path = if let Some(example_path) = &self.example_path {
+            example_path.clone()
         } else if self.example {
-            let input_path = PathBuf::from(EXAMPLE_DIR).join(format!("{key}.txt"));
-            std::fs::read_to_string(&input_path).wrap_err_with(|| {
-                format!("could not open example file at `{}`", input_path.display())
-            })?
-        } else if let Some(input) = &self.input {
-            input.clone()
+            PathBuf::from(EXAMPLE_DIR).join(format!("{}.txt", self.key()))
         } else {
-            let input_path = PathBuf::from(INPUT_DIR).join(format!("{key}.txt"));
-            std::fs::read_to_string(&input_path).wrap_err_with(|| {
-                format!("could not open input file at `{}`", input_path.display())
-            })?
+            PathBuf::from(INPUT_DIR).join(format!("{}.txt", self.key()))
         };
 
-        Ok(input)
+        Either::Right(path)
     }
 
     fn is_example(&self) -> bool {
@@ -89,7 +82,10 @@ fn main() -> Result<()> {
         bail!("invalid day: `{}`", args.day);
     }
 
-    let raw_input = args.load_input()?;
+    let raw_input = match args.input() {
+        Either::Left(input) => input,
+        Either::Right(path) => load_input(&path)?,
+    };
 
     let (solver, input_build_time) = match args.day {
         1 => solver!(Day01, raw_input),
@@ -132,6 +128,14 @@ fn main() -> Result<()> {
     }
 
     Ok(())
+}
+
+fn load_input(path: &Path) -> Result<String> {
+    std::fs::read_to_string(path)
+        .wrap_err_with(|| format!("could not open file at `{}`", path.display()))
+        .note("Store examples in the `./examples` directory")
+        .note("Store inputs in the `./inputs` directory")
+        .note("Use `./download-inputs.sh` to fetch your daily puzzle inputs")
 }
 
 #[expect(clippy::needless_pass_by_value, reason = "`solver` is a trait object")]

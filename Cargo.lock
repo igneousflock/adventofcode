@@ -74,6 +74,7 @@ dependencies = [
  "arrayvec",
  "clap",
  "color-eyre",
+ "either",
  "indexmap",
  "itertools",
  "owo-colors",

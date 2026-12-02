@@ -26,3 +26,8 @@ example-accept day:
     cargo run --release -- {{ day }} --example --accept
 
 alias exa := example-accept
+
+download-input day:
+    ./download-input.sh {{ day }}
+
+alias dl := download-input

@@ -1,6 +1,6 @@
 #![allow(clippy::unwrap_used)]
 
-use std::fmt::Debug;
+use std::{fmt::Debug, rc::Rc};
 
 pub trait Solver: Debug {
     fn with_input(input: String) -> Self
@@ -16,28 +16,40 @@ pub trait Solver: Debug {
     }
 }
 
-mod day_01;
-mod day_02;
-mod day_03;
-mod day_04;
-mod day_05;
-mod day_06;
-mod day_07;
-mod day_08;
-mod day_09;
-mod day_10;
-mod day_11;
-mod day_12;
+/// Constructs a day's solver from its raw input.
+pub type Builder = fn(String) -> Rc<dyn Solver>;
 
-pub use day_01::Day01;
-pub use day_02::Day02;
-pub use day_03::Day03;
-pub use day_04::Day04;
-pub use day_05::Day05;
-pub use day_06::Day06;
-pub use day_07::Day07;
-pub use day_08::Day08;
-pub use day_09::Day09;
-pub use day_10::Day10;
-pub use day_11::Day11;
-pub use day_12::Day12;
+fn build<S: Solver + 'static>(input: String) -> Rc<dyn Solver> {
+    Rc::new(S::with_input(input))
+}
+
+/// Declares each day's module and generates [`builder`] to look them up.
+macro_rules! days {
+    ($($day:literal => $module:ident::$ty:ident),* $(,)?) => {
+        $(mod $module;)*
+
+        /// The constructor for `day`'s solver, or `None` if there isn't one.
+        pub fn builder(day: u32) -> Option<Builder> {
+            let builder: Builder = match day {
+                $($day => build::<$module::$ty>,)*
+                _ => return None,
+            };
+            Some(builder)
+        }
+    };
+}
+
+days! {
+    1 => day_01::Day01,
+    2 => day_02::Day02,
+    3 => day_03::Day03,
+    4 => day_04::Day04,
+    5 => day_05::Day05,
+    6 => day_06::Day06,
+    7 => day_07::Day07,
+    8 => day_08::Day08,
+    9 => day_09::Day09,
+    10 => day_10::Day10,
+    11 => day_11::Day11,
+    12 => day_12::Day12,
+}

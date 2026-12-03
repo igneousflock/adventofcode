@@ -24,13 +24,6 @@ pub mod util;
 const INPUT_DIR: &str = "inputs";
 const EXAMPLE_DIR: &str = "examples";
 
-macro_rules! solver {
-    ($day:ident, $raw_input:ident) => {{
-        let (solver, elapsed) = time(|| solvers::$day::with_input($raw_input));
-        (Rc::new(solver) as Rc<dyn Solver>, elapsed)
-    }};
-}
-
 #[derive(Debug, Clone, Parser)]
 pub struct Args {
     day: u32,
@@ -76,34 +69,19 @@ impl Args {
 }
 
 fn main() -> Result<()> {
+    let args = Args::parse();
     color_eyre::install()?;
 
-    let args = Args::parse();
-
-    if !(1..=12).contains(&args.day) {
+    let Some(build) = solvers::builder(args.day) else {
         bail!("invalid day: `{}`", args.day);
-    }
+    };
 
     let raw_input = match args.input() {
         Either::Left(input) => input,
         Either::Right(path) => load_input(&path)?,
     };
 
-    let (solver, input_build_time) = match args.day {
-        1 => solver!(Day01, raw_input),
-        2 => solver!(Day02, raw_input),
-        3 => solver!(Day03, raw_input),
-        4 => solver!(Day04, raw_input),
-        5 => solver!(Day05, raw_input),
-        6 => solver!(Day06, raw_input),
-        7 => solver!(Day07, raw_input),
-        8 => solver!(Day08, raw_input),
-        9 => solver!(Day09, raw_input),
-        10 => solver!(Day10, raw_input),
-        11 => solver!(Day11, raw_input),
-        12 => solver!(Day12, raw_input),
-        _ => bail!("invalid day: `{}`", args.day),
-    };
+    let (solver, input_build_time) = time(|| build(raw_input));
     println!(
         "{} {:#?}",
         "Parsed input in".blue(),

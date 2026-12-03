@@ -12,14 +12,10 @@ use color_eyre::{
 use either::Either;
 use owo_colors::OwoColorize;
 
-use crate::{
+use aoc::{
     solutions::{CheckResult, SolutionParts, Solutions},
-    solvers::Solver,
+    solvers::{self, Solver},
 };
-
-mod solutions;
-mod solvers;
-pub mod util;
 
 const INPUT_DIR: &str = "inputs";
 const EXAMPLE_DIR: &str = "examples";

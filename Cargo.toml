@@ -54,3 +54,10 @@ used_underscore_binding = "warn"
 
 unwrap_used = "warn"
 
+[dev-dependencies]
+criterion = "0.8.2"
+
+[[bench]]
+name = "solvers"
+harness = false
+

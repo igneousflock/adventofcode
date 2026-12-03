@@ -1,5 +1,6 @@
 use std::{
     path::{Path, PathBuf},
+    rc::Rc,
     time::{Duration, Instant},
 };
 
@@ -26,7 +27,7 @@ const EXAMPLE_DIR: &str = "examples";
 macro_rules! solver {
     ($day:ident, $raw_input:ident) => {{
         let (solver, elapsed) = time(|| solvers::$day::with_input($raw_input));
-        (Box::new(solver) as Box<dyn Solver>, elapsed)
+        (Rc::new(solver) as Rc<dyn Solver>, elapsed)
     }};
 }
 
@@ -140,7 +141,7 @@ fn load_input(path: &Path) -> Result<String> {
 }
 
 #[expect(clippy::needless_pass_by_value, reason = "`solver` is a trait object")]
-fn solve(day: u32, solver: Box<dyn Solver>) -> SolutionParts {
+fn solve(day: u32, solver: Rc<dyn Solver>) -> SolutionParts {
     fn _solve<F: FnOnce() -> Option<String>>(f: F) -> Option<String> {
         println!("{}", "----- Output -----".cyan());
         let re = time_solution(f);

@@ -31,3 +31,12 @@ download-input day:
     ./download-input.sh {{ day }}
 
 alias dl := download-input
+
+bench *args:
+    cargo bench --bench solvers -- {{ args }}
+
+bench-report:
+    xdg-open target/criterion/report/index.html
+
+alias b := bench
+alias br := bench-report

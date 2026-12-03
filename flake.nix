@@ -34,6 +34,7 @@
                 rust-bin.stable.latest.default
 
                 cargo-expand
+                gnuplot
                 just
               ];
             };

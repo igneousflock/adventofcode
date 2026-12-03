@@ -55,7 +55,7 @@ used_underscore_binding = "warn"
 unwrap_used = "warn"
 
 [dev-dependencies]
-criterion = "0.8.2"
+criterion = { version = "0.8.2", features = ["html_reports"] }
 
 [[bench]]
 name = "solvers"

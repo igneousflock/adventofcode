@@ -18,6 +18,7 @@ use crate::{
 
 mod solutions;
 mod solvers;
+pub mod util;
 
 const INPUT_DIR: &str = "inputs";
 const EXAMPLE_DIR: &str = "examples";

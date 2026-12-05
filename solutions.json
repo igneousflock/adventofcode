@@ -1,11 +1,4 @@
 {
-  "day_03": {
-    "solution": {
-      "part1": "327",
-      "part2": "1242"
-    },
-    "example": null
-  },
   "day_01": {
     "solution": {
       "part1": "558775350",
@@ -14,6 +7,16 @@
     "example": {
       "part1": "186276",
       "part2": "193050"
+    }
+  },
+  "day_05": {
+    "solution": {
+      "part1": "14502",
+      "part2": "41934935"
+    },
+    "example": {
+      "part1": "4268",
+      "part2": "35332647"
     }
   },
   "day_02": {
@@ -35,5 +38,12 @@
       "part1": "16",
       "part2": "29"
     }
+  },
+  "day_03": {
+    "solution": {
+      "part1": "327",
+      "part2": "1242"
+    },
+    "example": null
   }
 }

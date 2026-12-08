@@ -1,4 +1,14 @@
 {
+  "day_06": {
+    "solution": {
+      "part1": "1249",
+      "part2": null
+    },
+    "example": {
+      "part1": "6",
+      "part2": null
+    }
+  },
   "day_04": {
     "solution": {
       "part1": "7973",
@@ -7,6 +17,43 @@
     "example": {
       "part1": "16",
       "part2": "29"
+    }
+  },
+  "day_08": {
+    "solution": {
+      "part1": "jgbgqwfjgqnkfwbg",
+      "part2": "kfjqgbwnkffwqgbw"
+    },
+    "example": {
+      "part1": "dceacbed",
+      "part2": "edebcaac"
+    }
+  },
+  "day_03": {
+    "solution": {
+      "part1": "327",
+      "part2": "1242"
+    },
+    "example": null
+  },
+  "day_02": {
+    "solution": {
+      "part1": "3564",
+      "part2": "5713"
+    },
+    "example": {
+      "part1": "16",
+      "part2": "25"
+    }
+  },
+  "day_07": {
+    "solution": {
+      "part1": "13317,17582",
+      "part2": null
+    },
+    "example": {
+      "part1": "10185,13797",
+      "part2": null
     }
   },
   "day_05": {
@@ -19,26 +66,6 @@
       "part2": "35332647"
     }
   },
-  "day_08": {
-    "solution": {
-      "part1": "jgbgqwfjgqnkfwbg",
-      "part2": null
-    },
-    "example": {
-      "part1": "dceacbed",
-      "part2": "caedccae"
-    }
-  },
-  "day_06": {
-    "solution": {
-      "part1": "1249",
-      "part2": null
-    },
-    "example": {
-      "part1": "6",
-      "part2": null
-    }
-  },
   "day_01": {
     "solution": {
       "part1": "558775350",
@@ -47,33 +74,6 @@
     "example": {
       "part1": "186276",
       "part2": "193050"
-    }
-  },
-  "day_03": {
-    "solution": {
-      "part1": "327",
-      "part2": "1242"
-    },
-    "example": null
-  },
-  "day_07": {
-    "solution": {
-      "part1": "13317,17582",
-      "part2": null
-    },
-    "example": {
-      "part1": "10185,13797",
-      "part2": null
-    }
-  },
-  "day_02": {
-    "solution": {
-      "part1": "3564",
-      "part2": "5713"
-    },
-    "example": {
-      "part1": "16",
-      "part2": "25"
     }
   }
 }

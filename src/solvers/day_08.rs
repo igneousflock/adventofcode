@@ -1,9 +1,11 @@
-use std::collections::VecDeque;
-
 use itertools::Itertools;
 
 use super::Solver;
 
+/// See day8.txt for a bad explanation.
+///
+/// I used https://www.reddit.com/r/adventofcode/comments/1yfzghu/2026_day_8_word_pass/ as a
+/// hint/starting point but derived the rest of the math by hand.
 #[derive(Debug)]
 pub struct Day08 {
     seed: Vec<u8>,
@@ -23,96 +25,61 @@ impl Solver for Day08 {
     }
 
     fn part1(&self) -> Option<String> {
-        Some(self.password(0))
+        Some(password(&self.seed, self.start, self.len))
     }
 
     fn part2(&self) -> Option<String> {
-        Some(self.password(100000000000000))
-        // Some(self.password(1000000000))
+        Some(password(&self.seed, self.start + 100000000000000, self.len))
     }
 }
 
-impl Day08 {
-    fn password(&self, start_modifier: usize) -> String {
-        let start = self.start + start_modifier;
-        let min_len = start + self.len;
+fn password(seed: &[u8], start: usize, len: usize) -> String {
+    let s = seed.len();
 
-        let (iterations, buffer_size) = predicted_iterations(self.seed.len(), start, self.len);
+    (start - 1..start - 1 + len)
+        .map(|i| {
+            // the group `i` was inserted in
+            let mut n_i = n(i, s);
+            // index of `i` in group `n`
+            let mut k_i = k(i, n_i, s);
 
-        let mut buffer = Buffer::new_with_capacity(&self.seed, buffer_size, iterations);
-        for n in 1.. {
-            buffer.extend_n(n);
+            // which char `i` was copied from
+            let mut j_i = j(n_i, k_i);
 
-            if buffer.total_len > min_len {
-                break;
+            while j_i >= s {
+                n_i = n(j_i, s);
+                k_i = k(j_i, n_i, s);
+                j_i = j(n_i, k_i);
             }
-        }
 
-        buffer.pw(start, self.len)
-    }
+            seed[j_i] as char
+        })
+        .collect()
 }
 
-fn predicted_iterations(seed_len: usize, pw_start: usize, pw_len: usize) -> (usize, usize) {
-    // each iteration:
-    // - total length grows by n
-    // - buf len grows by n - 1
-    // - extension length grows by n
-
-    // minimum total_size to contain the password
-    let min_len = pw_start + pw_len;
-
-    let mut total_len = seed_len;
-    let mut buf_len = seed_len;
-    for n in 1.. {
-        total_len += n;
-        buf_len += n - 1;
-
-        if total_len >= min_len {
-            return (n, buf_len);
-        }
-    }
-
-    panic!()
+/// Calculate the 0-indexed group n that would add the ith character, accounting for seed size s.
+///
+/// The full extension grows with the Triangle numbers, T(n). i is added in the first group for
+/// which T(n+1) > i - s
+/// => i - s < T(n+1)
+///          < (n+1)(n+2)/2
+/// solve for n => n > (sqrt(8(i - s) + 1) - 3) / 2
+fn n(i: usize, s: usize) -> usize {
+    let sqrt = (8 * (i - s) + 1).isqrt() as isize;
+    let n = ((sqrt - 3) / 2) + 1;
+    n as usize
 }
 
-#[derive(Clone, Debug)]
-struct Buffer {
-    buffer: VecDeque<u8>,
-    extension_buffer: Vec<u8>,
-    total_len: usize,
+fn k(i: usize, n: usize, s: usize) -> usize {
+    i - t(n) - s
 }
 
-impl Buffer {
-    fn new_with_capacity(bytes: &[u8], cap: usize, extension_cap: usize) -> Self {
-        let mut buffer = VecDeque::with_capacity(cap);
-        buffer.extend(bytes.iter().copied());
+fn t(n: usize) -> usize {
+    n * (n + 1) / 2
+}
 
-        let total_len = buffer.len();
-        Self {
-            buffer,
-            extension_buffer: Vec::with_capacity(extension_cap),
-            total_len,
-        }
-    }
-
-    fn extend_n(&mut self, n: usize) {
-        self.extension_buffer.clear();
-        self.extension_buffer
-            .extend(self.buffer.range(..n).copied().rev());
-
-        self.buffer.pop_front().unwrap();
-        self.buffer.extend(&self.extension_buffer);
-
-        self.total_len += self.extension_buffer.len();
-    }
-
-    fn pw(&self, start: usize, len: usize) -> String {
-        let pw_start = start - (self.total_len - self.buffer.len());
-        self.buffer
-            .range(pw_start - 1..pw_start + len - 1)
-            .map(|b| *b as char)
-            .collect()
-    }
+fn j(n: usize, k: usize) -> usize {
+    2 * n - k
 }
 
 fn parse_line<T, F: FnOnce(&str) -> T>(line: &str, f: F) -> T {

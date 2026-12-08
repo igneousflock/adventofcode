@@ -1,0 +1,35 @@
+- let group n be the nth group of characters added to the seed, starting from 0
+- let (n, k) be the kth char in group n, starting from 0
+- let j(n, k) be the index of the character from which (n, k) is copied
+- (n, n) is the last character in each group
+    - j(0, 0) = 0, j(1, 1) = 1
+    -> j(n, n) = n
+- j(n, k) = j(n, n) + (n - k)
+          = n + (n - k)
+          = 2n - k
+
+- let s be the seed
+- let b be the entire solution space
+- let b[i] be the ith character of b
+
+- let n(i) be the group i was added in, for i >= |s|
+    - n = ciel((sqrt(8(i - s) + 1) - 3) / 2) + 1
+
+- let i0(n) be the index of the first character in group n
+    - i0(n) = T(n) + |s|
+- let n0(i) = i0(n(i))
+
+- let k(i) be the index of i in its group
+    - k(i) = i - n0(i)
+           = i - i0(n(i))
+           = i - (T(n) + |s|)
+           = i - T(n(i) - |s|
+
+Algorithm:
+- given password start t, password length l
+- for i in t..t+l:
+    - find n(i)
+    - find k(i)
+    - recursively calculate j(n(i), k(i)) until j(i) < l
+    - push seed[i] to password
+
